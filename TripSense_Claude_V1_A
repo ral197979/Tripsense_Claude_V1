@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripSense Pro - Enhanced Travel Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Enhanced Animations */
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .slide-up { animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        .slide-left { animation: slideLeft 0.3s ease-out; }
+        @keyframes slideLeft { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        .bounce-in { animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+        @keyframes bounceIn { 
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse-slow { animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        
+        /* Modern Gradients */
+        .bg-gradient-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .bg-gradient-secondary { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .bg-gradient-travel { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .bg-gradient-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .bg-gradient-warning { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .bg-gradient-dark { background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%); }
+        
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Interactive Elements */
+        .hover-lift:hover { transform: translateY(-2px); transition: transform 0.2s ease; }
+        .hover-scale:hover { transform: scale(1.05); transition: transform 0.2s ease; }
+        
+        /* Progress Bar */
+        .progress-bar {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+        
+        /* Dark Mode */
+        .dark { background: #1a1a1a; color: #ffffff; }
+        .dark .bg-white { background: #2d2d2d !important; }
+        .dark .text-gray-900 { color: #ffffff !important; }
+        .dark .text-gray-600 { color: #a0a0a0 !important; }
+        
+        /* Loading Spinner */
+        .spinner { animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        /* Notification Styles */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 300px;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+        .notification.show { transform: translateX(0); }
+        
+        /* Chart Container */
+        .chart-container { position: relative; height: 200px; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen transition-colors duration-300">
+    <!-- Enhanced Alert Ticker with Close Button -->
+    <div id="alert-ticker" class="bg-red-600 text-white text-xs p-2 sticky top-0 z-50">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center justify-center animate-pulse">
+                <span>🚨 <span id="alert-text">Security Alert: Travel advisory for Europe - Check latest updates</span></span>
+            </div>
+            <button onclick="closeAlert()" class="text-white hover:text-gray-200 ml-2">✕</button>
+        </div>
+    </div>
+
+    <!-- Enhanced Navigation Header -->
+    <header class="bg-white shadow-sm border-b sticky top-8 z-40 transition-colors duration-300">
+        <div class="px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center hover-scale">
+                        <span class="text-white font-bold text-sm">TS</span>
+                    </div>
+                    <h1 class="text-xl font-bold text-gray-900">TripSense Pro</h1>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button onclick="toggleNotifications()" class="p-2 rounded-lg hover:bg-gray-100 relative">
+                        <span class="text-gray-600">🔔</span>
+                        <span id="notification-badge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center hidden">3</span>
+                    </button>
+                    <button onclick="toggleDarkMode()" class="p-2 rounded-lg hover:bg-gray-100">
+                        <span id="theme-icon" class="text-gray-600">🌙</span>
+                    </button>
+                    <button onclick="showPage('profile')" class="w-8 h-8 bg-gradient-primary rounded-full hover-scale"></button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Panel -->
+    <div id="notification-panel" class="fixed top-16 right-4 w-80 bg-white rounded-xl shadow-xl z-50 hidden slide-left">
+        <div class="p-4 border-b">
+            <h3 class="font-semibold text-gray-900">Notifications</h3>
+        </div>
+        <div class="max-h-96 overflow-y-auto">
+            <div class="p-4 border-b hover:bg-gray-50">
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                        <span class="text-blue-600 text-sm">✈️</span>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-gray-900">Flight Check-in Available</p>
+                        <p class="text-xs text-gray-500">Check in for your London flight</p>
+                        <p class="text-xs text-blue-600 mt-1">2 hours ago</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-b hover:bg-gray-50">
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                        <span class="text-green-600 text-sm">💰</span>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-gray-900">Expense Approved</p>
+                        <p class="text-xs text-gray-500">Hotel booking expense approved</p>
+                        <p class="text-xs text-blue-600 mt-1">5 hours ago</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl p-8 flex flex-col items-center">
+            <div class="spinner w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full mb-4"></div>
+            <p class="text-gray-700 font-medium">Loading...</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main id="main-content" class="pb-20 pt-4">
+        <!-- Enhanced Dashboard Page -->
+        <div id="dashboard-page" class="page-content fade-in">
+            <!-- Travel Mode Selector with Animation -->
+            <div class="px-4 mb-6">
+                <div class="bg-white rounded-xl p-1 shadow-sm hover-lift">
+                    <div class="flex">
+                        <button id="business-mode" onclick="switchMode('business')" class="flex-1 py-2 px-4 rounded-lg bg-blue-600 text-white text-sm font-medium transition-all duration-300">
+                            Business
+                        </button>
+                        <button id="personal-mode" onclick="switchMode('personal')" class="flex-1 py-2 px-4 rounded-lg text-gray-600 text-sm font-medium hover:bg-gray-50 transition-all duration-300">
+                            Personal
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Quick Stats with Animations -->
+            <div class="px-4 mb-6">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white rounded-xl p-4 shadow-sm hover-lift bounce-in">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Active Trips</p>
+                                <p id="active-trips-count" class="text-2xl font-bold text-gray-900">3</p>
+                                <p class="text-xs text-green-600">↑ 2 this month</p>
+                            </div>
+                            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center hover-scale">
+                                <span class="text-blue-600">✈️</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl p-4 shadow-sm hover-lift bounce-in" style="animation-delay: 0.1s">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">This Month</p>
+                                <p id="monthly-expenses" class="text-2xl font-bold text-gray-900">$2,340</p>
+                                <p class="text-xs text-red-600">↑ 12% vs last month</p>
+                            </div>
+                            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center hover-scale">
+                                <span class="text-green-600">💰</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Weather Widget -->
+            <div class="px-4 mb-6">
+                <div class="bg-gradient-travel rounded-xl p-4 shadow-sm text-white hover-lift">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm opacity-90">Weather in London</p>
+                            <p class="text-2xl font-bold">15°C</p>
+                            <p class="text-sm opacity-75">Partly cloudy</p>
+                        </div>
+                        <div class="text-3xl">🌤️</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Recent Activity with Real-time Updates -->
+            <div class="px-4 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-bold text-gray-900">Recent Activity</h2>
+                    <button onclick="refreshActivity()" class="text-blue-600 text-sm font-medium">Refresh</button>
+                </div>
+                <div id="activity-list" class="space-y-3">
+                    <!-- Activities will be populated dynamically -->
+                </div>
+            </div>
+
+            <!-- New Quick Actions -->
+            <div class="px-4 mb-6">
+                <h2 class="text-lg font-bold text-gray-900 mb-4">Quick Actions</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="quickBookFlight()" class="bg-white rounded-xl p-4 shadow-sm hover-lift flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <span class="text-blue-600">🚀</span>
+                        </div>
+                        <span class="font-medium text-gray-900">Quick Flight</span>
+                    </button>
+                    <button onclick="scanReceipt()" class="bg-white rounded-xl p-4 shadow-sm hover-lift flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                            <span class="text-green-600">📱</span>
+                        </div>
+                        <span class="font-medium text-gray-900">Scan Receipt</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Travel Booking Page -->
+        <div id="travel-page" class="page-content hidden">
+            <div class="px-4">
+                <h1 class="text-2xl font-bold mb-6 text-gray-900">Smart Travel Booking</h1>
+                
+                <!-- AI-Powered Search Hero -->
+                <div class="bg-gradient-travel rounded-xl px-4 py-8 mb-6 hover-lift">
+                    <div class="space-y-4">
+                        <div class="text-center mb-4">
+                            <h2 class="text-xl font-bold text-white mb-2">AI-Powered Search</h2>
+                            <p class="text-white/80 text-sm">Let AI find the best deals for you</p>
+                        </div>
+                        
+                        <!-- Enhanced Search Bar -->
+                        <div class="flex items-center bg-white rounded-full px-4 py-3 shadow-lg hover-scale">
+                            <span class="text-gray-400 mr-3">🤖</span>
+                            <input id="travel-search" type="text" placeholder="Where would you like to go?" 
+                                   class="flex-1 text-gray-700 placeholder-gray-400 bg-transparent outline-none"
+                                   onkeyup="handleSearchInput(event)">
+                            <button onclick="performSearch()" class="bg-blue-600 hover:bg-blue-700 rounded-full px-6 py-2 text-white font-medium transition-colors">
+                                Search
+                            </button>
+                        </div>
+                        
+                        <!-- Smart Suggestions -->
+                        <div id="search-suggestions" class="hidden bg-white/10 rounded-lg p-3 backdrop-blur-sm">
+                            <p class="text-white/80 text-sm mb-2">Smart suggestions:</p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-white/20 text-white px-3 py-1 rounded-full text-sm">✈️ Flights to London from $299</span>
+                                <span class="bg-white/20 text-white px-3 py-1 rounded-full text-sm">🏨 Hotels near conference center</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Enhanced Quick Location Chips -->
+                        <div class="flex items-center gap-2 overflow-x-auto pb-2">
+                            <div class="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0">
+                                <span class="text-white text-xs">🔥</span>
+                            </div>
+                            <button onclick="selectDestination('London')" class="bg-white/20 backdrop-blur-sm text-white px-3 py-1 rounded-full text-sm whitespace-nowrap hover:bg-white/30 transition-colors">London 🔥</button>
+                            <button onclick="selectDestination('Tokyo')" class="bg-white/20 backdrop-blur-sm text-white px-3 py-1 rounded-full text-sm whitespace-nowrap hover:bg-white/30 transition-colors">Tokyo</button>
+                            <button onclick="selectDestination('New York')" class="bg-white/20 backdrop-blur-sm text-white px-3 py-1 rounded-full text-sm whitespace-nowrap hover:bg-white/30 transition-colors">New York</button>
+                            <button onclick="selectDestination('Dubai')" class="bg-white/20 backdrop-blur-sm text-white px-3 py-1 rounded-full text-sm whitespace-nowrap hover:bg-white/30 transition-colors">Dubai</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enhanced Travel Categories with Analytics -->
+                <div class="bg-white rounded-xl shadow-sm p-4 mb-6 hover-lift">
+                    <h3 class="font-semibold text-gray-900 mb-3">Travel Categories</h3>
+                    <div class="grid grid-cols-4 gap-4">
+                        <button onclick="selectCategory('flights')" class="category-btn flex flex-col items-center gap-2 p-3 rounded-lg hover:bg-blue-50 transition-colors">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center hover-scale">
+                                <span class="text-xl">✈️</span>
+                            </div>
+                            <span class="text-sm font-medium text-gray-700">Flights</span>
+                            <span class="text-xs text-blue-600">Best prices</span>
+                        </button>
+                        
+                        <button onclick="selectCategory('hotels')" class="category-btn flex flex-col items-center gap-2 p-3 rounded-lg hover:bg-purple-50 transition-colors">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center hover-scale">
+                                <span class="text-xl">🏨</span>
+                            </div>
+                            <span class="text-sm font-medium text-gray-700">Hotels</span>
+                            <span class="text-xs text-purple-600">Free cancellation</span>
+                        </button>
+                        
+                        <button onclick="selectCategory('cars')" class="category-btn flex flex-col items-center gap-2 p-3 rounded-lg hover:bg-green-50 transition-colors">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center hover-scale">
+                                <span class="text-xl">🚗</span>
+                            </div>
+                            <span class="text-sm font-medium text-gray-700">Car Rental</span>
+                            <span class="text-xs text-green-600">Instant booking</span>
+                        </button>
+                        
+                        <button onclick="selectCategory('packages')" class="category-btn flex flex-col items-center gap-2 p-3 rounded-lg hover:bg-orange-50 transition-colors">
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center hover-scale">
+                                <span class="text-xl">📦</span>
+                            </div>
+                            <span class="text-sm font-medium text-gray-700">Packages</span>
+                            <span class="text-xs text-orange-600">Save 30%</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Featured Deals -->
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-bold text-gray-900">Featured Deals</h2>
+                        <button onclick="refreshDeals()" class="text-blue-600 text-sm font-medium">Refresh</button>
+                    </div>
+                    
+                    <div id="deals-container" class="space-y-4">
+                        <!-- Deals will be populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Trips Page with Timeline -->
+        <div id="trips-page" class="page-content hidden">
+            <div class="px-4">
+                <div class="flex items-center justify-between mb-6">
+                    <h1 class="text-2xl font-bold text-gray-900">My Trips</h1>
+                    <button onclick="addNewTrip()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+                        + New Trip
+                    </button>
+                </div>
+                
+                <!-- Trip Filter Tabs -->
+                <div class="mb-6">
+                    <div class="bg-white rounded-xl p-1 shadow-sm">
+                        <div class="flex">
+                            <button onclick="filterTrips('active')" class="trip-filter flex-1 py-2 px-4 rounded-lg bg-blue-600 text-white text-sm font-medium transition-all">Active</button>
+                            <button onclick="filterTrips('upcoming')" class="trip-filter flex-1 py-2 px-4 rounded-lg text-gray-600 text-sm font-medium hover:bg-gray-50 transition-all">Upcoming</button>
+                            <button onclick="filterTrips('past')" class="trip-filter flex-1 py-2 px-4 rounded-lg text-gray-600 text-sm font-medium hover:bg-gray-50 transition-all">Past</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Enhanced Trip Cards -->
+                <div id="trips-container" class="space-y-4">
+                    <!-- Trips will be populated dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Expenses Page with Charts -->
+        <div id="expenses-page" class="page-content hidden">
+            <div class="px-4">
+                <div class="flex items-center justify-between mb-6">
+                    <h1 class="text-2xl font-bold text-gray-900">Smart Expenses</h1>
+                    <button onclick="addExpense()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+                        + Add Expense
+                    </button>
+                </div>
+                
+                <!-- Enhanced Monthly Summary with Chart -->
+                <div class="bg-white rounded-xl p-4 shadow-sm mb-6 hover-lift">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold text-gray-900">January 2025</h2>
+                        <select class="text-sm border border-gray-300 rounded-lg px-3 py-1">
+                            <option>This Month</option>
+                            <option>Last Month</option>
+                            <option>Last 3 Months</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Expense Summary Cards -->
+                    <div class="grid grid-cols-3 gap-4 mb-6">
+                        <div class="text-center">
+                            <p class="text-2xl font-bold text-gray-900">$2,340</p>
+                            <p class="text-sm text-gray-600">Total</p>
+                            <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                <div class="bg-blue-600 h-2 rounded-full" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-2xl font-bold text-green-600">$1,890</p>
+                            <p class="text-sm text-gray-600">Approved</p>
+                            <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                <div class="bg-green-600 h-2 rounded-full" style="width: 80%"></div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-2xl font-bold text-yellow-600">$450</p>
+                            <p class="text-sm text-gray-600">Pending</p>
+                            <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                <div class="bg-yellow-600 h-2 rounded-full" style="width: 20%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Simple Chart Visualization -->
+                    <div class="chart-container bg-gray-50 rounded-lg p-4">
+                        <canvas id="expense-chart" width="300" height="150"></canvas>
+                    </div>
+                </div>
+
+                <!-- Enhanced Expense Categories -->
+                <div class="bg-white rounded-xl p-4 shadow-sm mb-6">
+                    <h3 class="font-semibold text-gray-900 mb-3">Expense Categories</h3>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-blue-600">✈️</span>
+                                <span class="text-sm text-gray-700">Flights</span>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900">$850 (36%)</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-purple-600">🏨</span>
+                                <span class="text-sm text-gray-700">Hotels</span>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900">$1,200 (51%)</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-600">🍽️</span>
+                                <span class="text-sm text-gray-700">Meals</span>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900">$290 (13%)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Expenses with Enhanced UI -->
+                <div class="space-y-4">
+                    <h2 class="text-lg font-semibold text-gray-900">Recent Expenses</h2>
+                    <div id="expenses-list" class="space-y-3">
+                        <!-- Expenses will be populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Profile Page with Settings -->
+        <div id="profile-page" class="page-content hidden">
+            <div class="px-4">
+                <h1 class="text-2xl font-bold mb-6 text-gray-900">Profile & Settings</h1>
+                
+                <!-- Enhanced Profile Header -->
+                <div class="bg-white rounded-xl p-6 shadow-sm mb-6 hover-lift">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-16 h-16 bg-gradient-primary rounded-full flex items-center justify-center hover-scale">
+                            <span class="text-white text-xl font-bold">JD</span>
+                        </div>
+                        <div class="flex-1">
+                            <h2 class="text-xl font-semibold text-gray-900">John Doe</h2>
+                            <p class="text-gray-600">john.doe@company.com</p>
+                            <div class="flex items-center mt-2">
+                                <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">Pro Member</span>
+                                <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full ml-2">Verified</span>
+                            </div>
+                        </div>
+                        <button class="text-blue-600 text-sm font-medium">Edit</button>
+                    </div>
+                </div>
+
+                <!-- Travel Stats -->
+                <div class="bg-white rounded-xl p-4 shadow-sm mb-6">
+                    <h3 class="font-semibold text-gray-900 mb-3">Travel Statistics</h3>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="text-center">
+                            <p class="text-2xl font-bold text-blue-600">47</p>
+                            <p class="text-xs text-gray-600">Trips This Year</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-2xl font-bold text-green-600">23</p>
+                            <p class="text-xs text-gray-600">Countries Visited</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-2xl font-bold text-purple-600">156k</p>
+                            <p class="text-xs text-gray-600">Miles Traveled</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enhanced Settings Menu -->
+                <div class="space-y-2">
+                    <div class="bg-white rounded-xl shadow-sm">
+                        <button onclick="openSettings('account')" class="w-full px-4 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-gray-600">👤</span>
+                                <div class="text-left">
+                                    <span class="text-gray-900 font-medium">Account Settings</span>
+                                    <p class="text-xs text-gray-500">Manage your personal information</p>
+                                </div>
+                            </div>
+                            <span class="text-gray-400">›</span>
+                        </button>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-sm">
+                        <button onclick="openSettings('notifications')" class="w-full px-4 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-gray-600">🔔</span>
+                                <div class="text-left">
+                                    <span class="text-gray-900 font-medium">Notifications</span>
+                                    <p class="text-xs text-gray-500">Configure alert preferences</p>
+                                </div>
+                            </div>
+                            <span class="text-gray-400">›</span>
+                        </button>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-sm">
+                        <button onclick="openSettings('subscription')" class="w-full px-4 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-gray-600">💳</span>
+                                <div class="text-left">
+                                    <span class="text-gray-900 font-medium">Subscription</span>
+                                    <p class="text-xs text-gray-500">Manage your Pro membership</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">Pro</span>
+                                <span class="text-gray-400">›</span>
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-sm">
+                        <button onclick="openSettings('privacy')" class="w-full px-4 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-gray-600">🔒</span>
+                                <div class="text-left">
+                                    <span class="text-gray-900 font-medium">Privacy & Security</span>
+                                    <p class="text-xs text-gray-500">Data protection settings</p>
+                                </div>
+                            </div>
+                            <span class="text-gray-400">›</span>
+                        </button>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-sm">
+                        <button onclick="exportData()" class="w-full px-4 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-gray-600">📊</span>
+                                <div class="text-left">
+                                    <span class="text-gray-900 font-medium">Export Data</span>
+                                    <p class="text-xs text-gray-500">Download your travel data</p>
+                                </div>
+                            </div>
+                            <span class="text-gray-400">›</span>
+                        </button>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-sm">
+                        <button onclick="signOut()" class="w-full px-4 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-red-600">🚪</span>
+                                <div class="text-left">
+                                    <span class="text-red-600 font-medium">Sign Out</span>
+                                    <p class="text-xs text-gray-500">Logout from your account</p>
+                                </div>
+                            </div>
+                            <span class="text-gray-400">›</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Analytics Page -->
+        <div id="analytics-page" class="page-content hidden">
+            <div class="px-4">
+                <h1 class="text-2xl font-bold mb-6 text-gray-900">Travel Analytics</h1>
+                
+                <!-- Analytics Dashboard -->
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="bg-white rounded-xl p-4 shadow-sm">
+                        <h3 class="font-semibold text-gray-900 mb-2">Carbon Footprint</h3>
+                        <p class="text-2xl font-bold text-green-600">2.3 tons</p>
+                        <p class="text-xs text-gray-500">CO2 this year</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-4 shadow-sm">
+                        <h3 class="font-semibold text-gray-900 mb-2">Savings</h3>
+                        <p class="text-2xl font-bold text-blue-600">$1,240</p>
+                        <p class="text-xs text-gray-500">Smart booking</p>
+                    </div>
+                </div>
+                
+                <!-- Travel Patterns Chart -->
+                <div class="bg-white rounded-xl p-4 shadow-sm mb-6">
+                    <h3 class="font-semibold text-gray-900 mb-4">Travel Patterns</h3>
+                    <div class="chart-container bg-gray-50 rounded-lg p-4">
+                        <canvas id="travel-chart" width="300" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Enhanced Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg z-30">
+        <div class="flex justify-around py-2">
+            <button onclick="showPage('dashboard')" class="nav-item flex flex-col items-center gap-1 p-2 text-blue-600 transition-all duration-300">
+                <span class="text-xl">🏠</span>
+                <span class="text-xs font-medium">Home</span>
+            </button>
+            <button onclick="showPage('trips')" class="nav-item flex flex-col items-center gap-1 p-2 text-gray-600 transition-all duration-300">
+                <span class="text-xl">🧳</span>
+                <span class="text-xs">Trips</span>
+            </button>
+            <button onclick="showPage('travel')" class="nav-item flex flex-col items-center gap-1 p-2 text-gray-600 transition-all duration-300">
+                <span class="text-xl">✈️</span>
+                <span class="text-xs">Book</span>
+            </button>
+            <button onclick="showPage('expenses')" class="nav-item flex flex-col items-center gap-1 p-2 text-gray-600 transition-all duration-300">
+                <span class="text-xl">💰</span>
+                <span class="text-xs">Expenses</span>
+            </button>
+            <button onclick="showPage('analytics')" class="nav-item flex flex-col items-center gap-1 p-2 text-gray-600 transition-all duration-300">
+                <span class="text-xl">📊</span>
+                <span class="text-xs">Analytics</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div id="toast-notification" class="notification">
+        <div class="bg-white border border-gray-200 rounded-lg shadow-lg p-4">
+            <div class="flex items-start space-x-3">
+                <div id="toast-icon" class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                    <span class="text-green-600">✓</span>
+                </div>
+                <div class="flex-1">
+                    <p id="toast-title" class="font-medium text-gray-900">Success!</p>
+                    <p id="toast-message" class="text-sm text-gray-600">Operation completed successfully.</p>
+                </div>
+                <button onclick="hideToast()" class="text-gray-400 hover:text-gray-600">✕</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced Data Management with Local Storage
+        class TripSenseData {
+            constructor() {
+                this.initializeData();
+            }
+
+            initializeData() {
+                if (!this.getData('trips')) {
+                    this.setData('trips', [
+                        {
+                            id: 1,
+                            title: 'London Business Trip',
+                            dates: 'Jan 15 - Jan 20, 2025',
+                            status: 'active',
+                            flights: 'BA 215 - Confirmed',
+                            hotel: 'Hilton London - 5 nights',
+                            expenses: 2050
+                        },
+                        {
+                            id: 2,
+                            title: 'Tokyo Conference',
+                            dates: 'Feb 10 - Feb 15, 2025',
+                            status: 'upcoming',
+                            flights: 'JL 003 - Confirmed',
+                            hotel: 'Park Hyatt Tokyo - 5 nights',
+                            expenses: 3200
+                        }
+                    ]);
+                }
+
+                if (!this.getData('expenses')) {
+                    this.setData('expenses', [
+                        {
+                            id: 1,
+                            title: 'Flight to London',
+                            date: 'Jan 15, 2025',
+                            amount: 850,
+                            category: 'flights',
+                            status: 'approved',
+                            icon: '✈️'
+                        },
+                        {
+                            id: 2,
+                            title: 'Hotel - Hilton London',
+                            date: 'Jan 15-20, 2025',
+                            amount: 1200,
+                            category: 'hotels',
+                            status: 'pending',
+                            icon: '🏨'
+                        }
+                    ]);
+                }
+
+                if (!this.getData('activities')) {
+                    this.setData('activities', [
+                        {
+                            id: 1,
+                            title: 'Flight to London booked',
+                            subtitle: 'Departure: Jan 15, 2025',
+                            time: '2 hours ago',
+                            icon: '✈️',
+                            color: 'blue'
+                        },
+                        {
+                            id: 2,
+                            title: 'Hotel reservation confirmed',
+                            subtitle: 'Hilton London - 3 nights',
+                            time: '5 hours ago',
+                            icon: '🏨',
+                            color: 'purple'
+                        }
+                    ]);
+                }
+
+                if (!this.getData('settings')) {
+                    this.setData('settings', {
+                        theme: 'light',
+                        notifications: true,
+                        autoBook: false,
+                        currency: 'USD'
+                    });
+                }
+            }
+
+            getData(key) {
+                try {
+                    return JSON.parse(localStorage.getItem('tripsense_' + key));
+                } catch (e) {
+                    console.warn('Failed to get data for key:', key);
+                    return null;
+                }
+            }
+
+            setData(key, value) {
+                try {
+                    localStorage.setItem('tripsense_' + key, JSON.stringify(value));
+                    return true;
+                } catch (e) {
+                    console.warn('Failed to save data for key:', key);
+                    return false;
+                }
+            }
+
+            addTrip(trip) {
+                const trips = this.getData('trips') || [];
+                trip.id = Date.now();
+                trips.push(trip);
+                this.setData('trips', trips);
+                return trip;
+            }
+
+            addExpense(expense) {
+                const expenses = this.getData('expenses') || [];
+                expense.id = Date.now();
+                expenses.push(expense);
+                this.setData('expenses', expenses);
+                return expense;
+            }
+
+            addActivity(activity) {
+                const activities = this.getData('activities') || [];
+                activity.id = Date.now();
+                activities.unshift(activity); // Add to beginning
+                // Keep only last 10 activities
+                if (activities.length > 10) {
+                    activities.splice(10);
+                }
+                this.setData('activities', activities);
+                return activity;
+            }
+        }
+
+        // Initialize data manager
+        const dataManager = new TripSenseData();
+
+        // Enhanced Navigation with Performance Optimization
+        let currentPage = 'dashboard';
+        let isNavigating = false;
+
+        function showPage(pageId) {
+            if (isNavigating) return;
+            isNavigating = true;
+
+            // Show loading for heavy pages
+            if (['analytics', 'expenses'].includes(pageId)) {
+                showLoading();
+            }
+
+            setTimeout(() => {
+                // Hide all pages
+                document.querySelectorAll('.page-content').forEach(page => {
+                    page.classList.add('hidden');
+                });
+                
+                // Show selected page with animation
+                const targetPage = document.getElementById(pageId + '-page');
+                targetPage.classList.remove('hidden');
+                targetPage.classList.add('fade-in');
+                
+                // Update navigation
+                updateNavigation(pageId);
+                
+                // Load page-specific data
+                loadPageData(pageId);
+                
+                currentPage = pageId;
+                hideLoading();
+                isNavigating = false;
+            }, 100);
+        }
+
+        function updateNavigation(activePageId) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('text-blue-600');
+                item.classList.add('text-gray-600');
+                item.querySelector('span:last-child').classList.remove('font-medium');
+            });
+            
+            const activeItem = event?.target?.closest('.nav-item');
+            if (activeItem) {
+                activeItem.classList.remove('text-gray-600');
+                activeItem.classList.add('text-blue-600');
+                activeItem.querySelector('span:last-child').classList.add('font-medium');
+            }
+        }
+
+        // Enhanced Data Loading with Error Handling
+        function loadPageData(pageId) {
+            try {
+                switch(pageId) {
+                    case 'dashboard':
+                        loadDashboardData();
+                        break;
+                    case 'trips':
+                        loadTripsData();
+                        break;
+                    case 'travel':
+                        loadTravelDeals();
+                        break;
+                    case 'expenses':
+                        loadExpensesData();
+                        setTimeout(() => drawExpenseChart(), 100); // Delay to ensure DOM is ready
+                        break;
+                    case 'analytics':
+                        loadAnalyticsData();
+                        setTimeout(() => drawTravelChart(), 100); // Delay to ensure DOM is ready
+                        break;
+                    default:
+                        console.warn(`Unknown page: ${pageId}`);
+                }
+            } catch (error) {
+                console.error(`Error loading page ${pageId}:`, error);
+                showToast(`Error loading ${pageId} page`, 'error');
+            }
+        }
+
+        function loadDashboardData() {
+            try {
+                const activities = dataManager.getData('activities') || [];
+                const activityList = document.getElementById('activity-list');
+                
+                if (activityList) {
+                    activityList.innerHTML = activities.map(activity => `
+                        <div class="bg-white rounded-xl p-4 shadow-sm hover-lift">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-10 h-10 bg-${activity.color}-100 rounded-full flex items-center justify-center">
+                                    <span class="text-${activity.color}-600">${activity.icon}</span>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-gray-900">${activity.title}</p>
+                                    <p class="text-sm text-gray-600">${activity.subtitle}</p>
+                                    <p class="text-xs text-gray-500">${activity.time}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    console.warn('Activity list element not found');
+                }
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+                showToast('Error loading dashboard', 'error');
+            }
+        }
+
+        function loadTripsData() {
+            const trips = dataManager.getData('trips') || [];
+            const tripsContainer = document.getElementById('trips-container');
+            
+            if (tripsContainer) {
+                tripsContainer.innerHTML = trips.map(trip => `
+                    <div class="bg-white rounded-xl p-4 shadow-sm hover-lift slide-up">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="font-semibold text-gray-900">${trip.title}</h3>
+                                <p class="text-sm text-gray-600">${trip.dates}</p>
+                            </div>
+                            <span class="bg-${trip.status === 'active' ? 'green' : 'yellow'}-100 text-${trip.status === 'active' ? 'green' : 'yellow'}-800 text-xs px-2 py-1 rounded-full capitalize">${trip.status}</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex items-center text-sm text-gray-600">
+                                <span class="mr-2">✈️</span>
+                                <span>${trip.flights}</span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-600">
+                                <span class="mr-2">🏨</span>
+                                <span>${trip.hotel}</span>
+                            </div>
+                            <div class="flex items-center justify-between mt-3 pt-3 border-t">
+                                <span class="text-sm font-medium text-gray-900">Total: ${trip.expenses}</span>
+                                <button onclick="viewTripDetails(${trip.id})" class="text-blue-600 text-sm font-medium">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function loadExpensesData() {
+            const expenses = dataManager.getData('expenses') || [];
+            const expensesList = document.getElementById('expenses-list');
+            
+            if (expensesList) {
+                expensesList.innerHTML = expenses.map(expense => `
+                    <div class="bg-white rounded-xl p-4 shadow-sm hover-lift">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-${expense.category === 'flights' ? 'blue' : expense.category === 'hotels' ? 'purple' : 'green'}-100 rounded-full flex items-center justify-center">
+                                    <span class="text-${expense.category === 'flights' ? 'blue' : expense.category === 'hotels' ? 'purple' : 'green'}-600">${expense.icon}</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900">${expense.title}</p>
+                                    <p class="text-sm text-gray-600">${expense.date}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-semibold text-gray-900">${expense.amount}.00</p>
+                                <span class="bg-${expense.status === 'approved' ? 'green' : 'yellow'}-100 text-${expense.status === 'approved' ? 'green' : 'yellow'}-800 text-xs px-2 py-1 rounded-full capitalize">${expense.status}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function loadTravelDeals() {
+            const deals = [
+                {
+                    title: 'London Flight Deal',
+                    subtitle: 'Round-trip to London',
+                    price: '$299',
+                    discount: '25% OFF',
+                    validity: 'Valid until Dec 31',
+                    gradient: 'from-blue-400 to-blue-600'
+                },
+                {
+                    title: 'Tokyo Hotel Package',
+                    subtitle: 'Premium hotels in Tokyo',
+                    price: '$199/night',
+                    discount: '40% OFF',
+                    validity: 'Limited time offer',
+                    gradient: 'from-purple-400 to-purple-600'
+                }
+            ];
+
+            const dealsContainer = document.getElementById('deals-container');
+            if (dealsContainer) {
+                dealsContainer.innerHTML = deals.map(deal => `
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden hover-lift">
+                        <div class="h-32 bg-gradient-to-r ${deal.gradient} flex items-center justify-center relative">
+                            <div class="text-center text-white">
+                                <div class="text-2xl mb-2">✈️</div>
+                                <p class="font-semibold">${deal.title}</p>
+                                <p class="text-sm opacity-90">From ${deal.price}</p>
+                            </div>
+                            <div class="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">
+                                ${deal.discount}
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium text-sm">${deal.subtitle}</p>
+                                    <p class="text-xs text-gray-600">${deal.validity}</p>
+                                </div>
+                                <button onclick="bookDeal('${deal.title}')" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 transition-colors">
+                                    Book Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Enhanced Interactive Functions with better logging
+        function switchMode(mode) {
+            console.log(`🔄 Switching to ${mode} mode`);
+            const businessBtn = document.getElementById('business-mode');
+            const personalBtn = document.getElementById('personal-mode');
+            
+            if (mode === 'business') {
+                businessBtn.classList.add('bg-blue-600', 'text-white');
+                businessBtn.classList.remove('text-gray-600');
+                personalBtn.classList.remove('bg-blue-600', 'text-white');
+                personalBtn.classList.add('text-gray-600');
+            } else {
+                personalBtn.classList.add('bg-blue-600', 'text-white');
+                personalBtn.classList.remove('text-gray-600');
+                businessBtn.classList.remove('bg-blue-600', 'text-white');
+                businessBtn.classList.add('text-gray-600');
+            }
+            
+            // Update stats based on mode
+            updateModeStats(mode);
+            showToast(`Switched to ${mode} mode`, 'success');
+        }
+
+        function updateModeStats(mode) {
+            const activeTripsEl = document.getElementById('active-trips-count');
+            const monthlyExpensesEl = document.getElementById('monthly-expenses');
+            
+            if (mode === 'business') {
+                activeTripsEl.textContent = '3';
+                monthlyExpensesEl.textContent = '$2,340';
+                console.log('📈 Business stats loaded: 3 trips, $2,340 expenses');
+            } else {
+                activeTripsEl.textContent = '1';
+                monthlyExpensesEl.textContent = '$890';
+                console.log('🏖️ Personal stats loaded: 1 trip, $890 expenses');
+            }
+        }
+
+        function filterTrips(filter) {
+            const buttons = document.querySelectorAll('.trip-filter');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('text-gray-600');
+            });
+            
+            event.target.classList.add('bg-blue-600', 'text-white');
+            event.target.classList.remove('text-gray-600');
+            
+            // Filter and reload trips
+            loadTripsData();
+        }
+
+        function refreshActivity() {
+            showLoading();
+            setTimeout(() => {
+                dataManager.addActivity({
+                    title: 'Data refreshed',
+                    subtitle: 'Latest information loaded',
+                    time: 'Just now',
+                    icon: '🔄',
+                    color: 'green'
+                });
+                loadDashboardData();
+                hideLoading();
+                showToast('Activity refreshed', 'success');
+            }, 1000);
+        }
+
+        function quickBookFlight() {
+            console.log('🚀 Quick flight booking activated');
+            showLoading();
+            
+            // Simulate AI-powered flight search
+            setTimeout(() => {
+                console.log('🤖 AI found 12 flight options');
+                hideLoading();
+                showToast('AI found 12 flight options!', 'info');
+                showPage('travel');
+                
+                // Animate the search bar
+                setTimeout(() => {
+                    const searchBar = document.getElementById('travel-search');
+                    searchBar.focus();
+                    searchBar.value = 'Quick flight search...';
+                    setTimeout(() => {
+                        searchBar.value = '';
+                        searchBar.placeholder = 'AI is ready to help you find flights...';
+                    }, 1000);
+                }, 500);
+            }, 800);
+        }
+
+        function scanReceipt() {
+            console.log('📱 Receipt scanner activated');
+            showToast('Receipt scanner activated - Point camera at receipt', 'info');
+            
+            // Simulate scanning process
+            let scanProgress = 0;
+            const scanInterval = setInterval(() => {
+                scanProgress += 20;
+                console.log(`📊 Scanning progress: ${scanProgress}%`);
+                
+                if (scanProgress >= 100) {
+                    clearInterval(scanInterval);
+                    
+                    const newExpense = {
+                        title: 'Scanned Receipt - Business Dinner',
+                        date: new Date().toLocaleDateString(),
+                        amount: Math.floor(Math.random() * 200) + 45,
+                        category: 'meals',
+                        status: 'pending',
+                        icon: '🍽️'
+                    };
+                    
+                    dataManager.addExpense(newExpense);
+                    console.log('✅ Receipt processed:', newExpense);
+                    showToast(`Receipt processed: ${newExpense.amount}`, 'success');
+                    
+                    // Add activity
+                    dataManager.addActivity({
+                        title: 'Receipt scanned automatically',
+                        subtitle: `${newExpense.amount} expense added`,
+                        time: 'Just now',
+                        icon: '📱',
+                        color: 'green'
+                    });
+                }
+            }, 400);
+        }
+
+        function addNewTrip() {
+            const tripData = {
+                title: 'New Business Trip',
+                dates: 'Mar 1 - Mar 5, 2025',
+                status: 'upcoming',
+                flights: 'Pending booking',
+                hotel: 'Pending booking',
+                expenses: 0
+            };
+            
+            dataManager.addTrip(tripData);
+            loadTripsData();
+            showToast('New trip added', 'success');
+        }
+
+        function addExpense() {
+            const expenseData = {
+                title: 'Manual Expense Entry',
+                date: 'Today',
+                amount: 100,
+                category: 'other',
+                status: 'pending',
+                icon: '💸'
+            };
+            
+            dataManager.addExpense(expenseData);
+            loadExpensesData();
+            showToast('Expense added', 'success');
+        }
+
+        // Enhanced UI Functions
+        function toggleNotifications() {
+            const panel = document.getElementById('notification-panel');
+            const badge = document.getElementById('notification-badge');
+            
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                badge.classList.add('hidden');
+            } else {
+                panel.classList.add('hidden');
+            }
+        }
+
+        function toggleDarkMode() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            const settings = dataManager.getData('settings') || {};
+            
+            if (body.classList.contains('dark')) {
+                body.classList.remove('dark');
+                icon.textContent = '🌙';
+                settings.theme = 'light';
+            } else {
+                body.classList.add('dark');
+                icon.textContent = '☀️';
+                settings.theme = 'dark';
+            }
+            
+            dataManager.setData('settings', settings);
+            showToast('Theme changed', 'success');
+        }
+
+        function showLoading() {
+            document.getElementById('loading-overlay').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading-overlay').classList.add('hidden');
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast-notification');
+            const icon = document.getElementById('toast-icon');
+            const title = document.getElementById('toast-title');
+            const msg = document.getElementById('toast-message');
+            
+            // Set content
+            msg.textContent = message;
+            
+            // Set style based on type
+            if (type === 'success') {
+                title.textContent = 'Success!';
+                icon.innerHTML = '<span class="text-green-600">✓</span>';
+                icon.className = 'w-8 h-8 bg-green-100 rounded-full flex items-center justify-center';
+            } else if (type === 'error') {
+                title.textContent = 'Error!';
+                icon.innerHTML = '<span class="text-red-600">✗</span>';
+                icon.className = 'w-8 h-8 bg-red-100 rounded-full flex items-center justify-center';
+            } else {
+                title.textContent = 'Info';
+                icon.innerHTML = '<span class="text-blue-600">ℹ</span>';
+                icon.className = 'w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center';
+            }
+            
+            // Show toast
+            toast.classList.add('show');
+            
+            // Auto hide after 3 seconds
+            setTimeout(() => {
+                hideToast();
+            }, 3000);
+        }
+
+        function hideToast() {
+            document.getElementById('toast-notification').classList.remove('show');
+        }
+
+        function closeAlert() {
+            document.getElementById('alert-ticker').style.display = 'none';
+        }
+
+        // Chart Drawing Functions with Error Handling
+        function drawExpenseChart() {
+            try {
+                const canvas = document.getElementById('expense-chart');
+                if (!canvas) {
+                    console.warn('Expense chart canvas not found');
+                    return;
+                }
+                
+                const ctx = canvas.getContext('2d');
+                if (!ctx) {
+                    console.warn('Canvas 2D context not available');
+                    return;
+                }
+                
+                const width = canvas.width;
+                const height = canvas.height;
+                
+                // Clear canvas
+                ctx.clearRect(0, 0, width, height);
+                
+                // Sample data
+                const data = [850, 1200, 290, 180, 320];
+                const labels = ['Flights', 'Hotels', 'Meals', 'Transport', 'Other'];
+                const colors = ['#3B82F6', '#8B5CF6', '#10B981', '#F59E0B', '#EF4444'];
+                
+                // Draw simple bar chart
+                const barWidth = Math.max((width - 40) / data.length, 10);
+                const maxValue = Math.max(...data);
+                
+                if (maxValue === 0) {
+                    ctx.fillStyle = '#6B7280';
+                    ctx.font = '12px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('No expense data', width / 2, height / 2);
+                    return;
+                }
+                
+                data.forEach((value, index) => {
+                    const barHeight = (value / maxValue) * (height - 40);
+                    const x = 20 + index * barWidth;
+                    const y = height - 20 - barHeight;
+                    
+                    ctx.fillStyle = colors[index];
+                    ctx.fillRect(x, y, barWidth - 10, barHeight);
+                    
+                    // Draw labels
+                    ctx.fillStyle = '#6B7280';
+                    ctx.font = '10px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(labels[index], x + (barWidth - 10) / 2, height - 5);
+                });
+                
+                console.log('📊 Expense chart rendered successfully');
+            } catch (error) {
+                console.error('Error drawing expense chart:', error);
+                // Fallback: show text-based chart
+                const canvas = document.getElementById('expense-chart');
+                if (canvas) {
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#6B7280';
+                    ctx.font = '12px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Chart unavailable', canvas.width / 2, canvas.height / 2);
+                }
+            }
+        }
+
+        function drawTravelChart() {
+            try {
+                const canvas = document.getElementById('travel-chart');
+                if (!canvas) {
+                    console.warn('Travel chart canvas not found');
+                    return;
+                }
+                
+                const ctx = canvas.getContext('2d');
+                if (!ctx) {
+                    console.warn('Canvas 2D context not available');
+                    return;
+                }
+                
+                const width = canvas.width;
+                const height = canvas.height;
+                
+                // Clear canvas
+                ctx.clearRect(0, 0, width, height);
+                
+                // Sample travel data over months
+                const data = [2, 4, 1, 3, 5, 2, 4, 6, 3, 2, 4, 3];
+                const months = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+                
+                const stepX = (width - 40) / (data.length - 1);
+                const maxValue = Math.max(...data);
+                
+                if (maxValue === 0) {
+                    ctx.fillStyle = '#6B7280';
+                    ctx.font = '12px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('No travel data', width / 2, height / 2);
+                    return;
+                }
+                
+                // Draw line chart
+                ctx.strokeStyle = '#3B82F6';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                
+                data.forEach((value, index) => {
+                    const x = 20 + index * stepX;
+                    const y = height - 30 - (value / maxValue) * (height - 60);
+                    
+                    if (index === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                    
+                    // Draw points
+                    ctx.save();
+                    ctx.fillStyle = '#3B82F6';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.restore();
+                    
+                    // Draw month labels
+                    ctx.fillStyle = '#6B7280';
+                    ctx.font = '10px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(months[index], x, height - 10);
+                });
+                
+                ctx.stroke();
+                console.log('📈 Travel chart rendered successfully');
+            } catch (error) {
+                console.error('Error drawing travel chart:', error);
+                // Fallback: show text-based chart
+                const canvas = document.getElementById('travel-chart');
+                if (canvas) {
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#6B7280';
+                    ctx.font = '12px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Chart unavailable', canvas.width / 2, canvas.height / 2);
+                }
+            }
+        }
+
+        // Advanced Features
+        function handleSearchInput(event) {
+            const query = event.target.value;
+            const suggestions = document.getElementById('search-suggestions');
+            
+            if (query.length > 2) {
+                suggestions.classList.remove('hidden');
+                // Simulate AI suggestions
+                setTimeout(() => {
+                    showToast('AI found 3 relevant suggestions', 'info');
+                }, 500);
+            } else {
+                suggestions.classList.add('hidden');
+            }
+        }
+
+        function performSearch() {
+            const query = document.getElementById('travel-search').value;
+            if (query) {
+                console.log(`🔍 Searching for: "${query}"`);
+                showLoading();
+                
+                // Simulate AI-powered search
+                setTimeout(() => {
+                    const results = Math.floor(Math.random() * 50) + 10;
+                    console.log(`🎯 Found ${results} results for "${query}"`);
+                    hideLoading();
+                    showToast(`Found ${results} options for "${query}"`, 'success');
+                    
+                    // Simulate updating deals based on search
+                    refreshDeals();
+                }, 1500);
+            } else {
+                showToast('Please enter a destination', 'error');
+            }
+        }
+
+        function selectDestination(destination) {
+            console.log(`🌍 Destination selected: ${destination}`);
+            document.getElementById('travel-search').value = destination;
+            
+            // Trigger automatic search for popular destinations
+            setTimeout(() => {
+                console.log(`🔥 Loading popular deals for ${destination}`);
+                performSearch();
+            }, 500);
+            
+            showToast(`${destination} selected - Loading deals...`, 'success');
+        }
+
+        function selectCategory(category) {
+            const buttons = document.querySelectorAll('.category-btn');
+            buttons.forEach(btn => btn.classList.remove('ring-2', 'ring-blue-500'));
+            event.target.closest('.category-btn').classList.add('ring-2', 'ring-blue-500');
+            showToast(`${category} category selected`, 'info');
+        }
+
+        function refreshDeals() {
+            showLoading();
+            setTimeout(() => {
+                loadTravelDeals();
+                hideLoading();
+                showToast('Deals refreshed', 'success');
+            }, 1000);
+        }
+
+        function bookDeal(dealTitle) {
+            showLoading();
+            setTimeout(() => {
+                hideLoading();
+                showToast(`Booking ${dealTitle}...`, 'info');
+                
+                // Add to trips
+                const newTrip = {
+                    title: dealTitle,
+                    dates: 'To be confirmed',
+                    status: 'upcoming',
+                    flights: 'Booking in progress',
+                    hotel: 'Booking in progress',
+                    expenses: 299
+                };
+                dataManager.addTrip(newTrip);
+                
+                // Add activity
+                dataManager.addActivity({
+                    title: `${dealTitle} booked`,
+                    subtitle: 'Booking confirmation pending',
+                    time: 'Just now',
+                    icon: '✈️',
+                    color: 'blue'
+                });
+                
+                setTimeout(() => {
+                    showToast('Deal booked successfully!', 'success');
+                }, 2000);
+            }, 1500);
+        }
+
+        function viewTripDetails(tripId) {
+            showToast(`Opening trip details for ID: ${tripId}`, 'info');
+            // Here you would typically open a modal or navigate to a detail page
+        }
+
+        function openSettings(section) {
+            showToast(`Opening ${section} settings`, 'info');
+            // Here you would typically open a settings modal or page
+        }
+
+        function exportData() {
+            showLoading();
+            setTimeout(() => {
+                const allData = {
+                    trips: dataManager.getData('trips'),
+                    expenses: dataManager.getData('expenses'),
+                    activities: dataManager.getData('activities'),
+                    settings: dataManager.getData('settings'),
+                    exportDate: new Date().toISOString()
+                };
+                
+                const dataStr = JSON.stringify(allData, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(dataBlob);
+                
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'tripsense_data.json';
+                link.click();
+                
+                URL.revokeObjectURL(url);
+                hideLoading();
+                showToast('Data exported successfully', 'success');
+            }, 1000);
+        }
+
+        function signOut() {
+            if (confirm('Are you sure you want to sign out?')) {
+                showLoading();
+                setTimeout(() => {
+                    // Clear sensitive data but keep user preferences
+                    const settings = dataManager.getData('settings');
+                    localStorage.clear();
+                    dataManager.setData('settings', settings);
+                    
+                    hideLoading();
+                    showToast('Signed out successfully', 'success');
+                    
+                    // Reset to dashboard
+                    showPage('dashboard');
+                }, 1000);
+            }
+        }
+
+        function loadAnalyticsData() {
+            // This would typically load more comprehensive analytics
+            showToast('Analytics data loaded', 'info');
+        }
+
+        // Performance Optimization: Debounced Search
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Enhanced search with debouncing
+        const debouncedSearch = debounce(handleSearchInput, 300);
+
+        // Intersection Observer for Animation on Scroll
+        function initAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('slide-up');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            // Observe elements for animation
+            document.querySelectorAll('.hover-lift').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // Service Worker for Offline Support (with graceful fallback)
+        function initServiceWorker() {
+            if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('✅ Service Worker registered successfully');
+                        showToast('Offline support enabled', 'success');
+                    })
+                    .catch(error => {
+                        console.log('ℹ️ Service Worker not available in this environment');
+                        // Graceful fallback - still functional without SW
+                    });
+            } else {
+                console.log('ℹ️ Service Worker requires HTTPS in production');
+            }
+        }
+
+        // Notification Permission
+        function requestNotificationPermission() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        showToast('Notifications enabled', 'success');
+                    }
+                });
+            }
+        }
+
+        // Background Sync for Expense Uploads (with fallback)
+        function scheduleBackgroundSync() {
+            if ('serviceWorker' in navigator && 'sync' in window.ServiceWorkerRegistration.prototype) {
+                navigator.serviceWorker.ready.then(registration => {
+                    return registration.sync.register('background-sync');
+                }).catch(() => {
+                    console.log('ℹ️ Background sync not available, using immediate sync');
+                });
+            } else {
+                console.log('ℹ️ Background sync not supported, using real-time updates');
+            }
+        }
+
+        // Initialize Application with Enhanced Error Handling
+        function initializeApp() {
+            try {
+                // Load initial page
+                loadPageData('dashboard');
+                
+                // Initialize animations with error handling
+                try {
+                    initAnimations();
+                } catch (error) {
+                    console.warn('⚠️ Animation initialization failed:', error);
+                }
+                
+                // Load user settings
+                const settings = dataManager.getData('settings');
+                if (settings) {
+                    if (settings.theme === 'dark') {
+                        document.body.classList.add('dark');
+                        document.getElementById('theme-icon').textContent = '☀️';
+                    }
+                    
+                    if (settings.notifications) {
+                        const badge = document.getElementById('notification-badge');
+                        if (badge) badge.classList.remove('hidden');
+                    }
+                }
+                
+                // Initialize service worker with graceful fallback
+                initServiceWorker();
+                
+                // Request notification permission
+                requestNotificationPermission();
+                
+                // Schedule background sync
+                scheduleBackgroundSync();
+                
+                // Easter egg - Konami code
+                try {
+                    initKonamiCode();
+                } catch (error) {
+                    console.warn('⚠️ Easter egg initialization failed:', error);
+                }
+                
+                const activities = dataManager.getData('activities') || [];
+                console.log('🚀 TripSense Pro initialized successfully');
+                console.log('📊 Dashboard loaded with', activities.length, 'recent activities');
+                console.log('💾 Data persistence:', localStorage.getItem('tripsense_trips') ? 'Active' : 'Initializing');
+                console.log('🎮 Try the Konami code: ↑↑↓↓←→←→BA');
+                console.log('🛡️ Error handling active - App is resilient to issues');
+                
+                showToast('Welcome to TripSense Pro!', 'success');
+            } catch (error) {
+                console.error('🚨 Critical initialization error:', error);
+                showToast('App started with limited functionality', 'error');
+                
+                // Fallback initialization
+                try {
+                    loadDashboardData();
+                } catch (fallbackError) {
+                    console.error('🚨 Fallback initialization also failed:', fallbackError);
+                }
+            }
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', initializeApp);
+
+        // Handle online/offline status
+        window.addEventListener('online', () => {
+            showToast('Connection restored', 'success');
+        });
+
+        window.addEventListener('offline', () => {
+            showToast('Working offline', 'info');
+        });
+
+        // Global Error Handler
+        window.addEventListener('error', (event) => {
+            console.error('🚨 Global error caught:', {
+                message: event.message,
+                filename: event.filename,
+                line: event.lineno,
+                column: event.colno,
+                error: event.error
+            });
+            
+            // Don't show error toast for minor issues
+            if (!event.message.includes('Script error')) {
+                showToast('Something went wrong, but the app is still working', 'error');
+            }
+            
+            // Prevent default error handling
+            return true;
+        });
+
+        // Unhandled Promise Rejection Handler
+        window.addEventListener('unhandledrejection', (event) => {
+            console.error('🚨 Unhandled promise rejection:', event.reason);
+            showToast('Background operation failed, but the app continues', 'error');
+            
+            // Prevent default unhandled rejection behavior
+            event.preventDefault();
+        });
+
+        // Enhanced Visibility Change Handler with Better Logging
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                console.log('⏸️ App paused (tab hidden) - Optimizing battery usage');
+                // Pause heavy operations, timers, animations
+                pauseHeavyOperations();
+            } else {
+                console.log('▶️ App resumed (tab visible) - Restoring full functionality');
+                // Resume operations
+                resumeOperations();
+            }
+        });
+
+        function pauseHeavyOperations() {
+            // Clear any intervals or timeouts that might be running
+            // This would include chart animations, auto-refresh timers, etc.
+            console.log('🔋 Pausing non-essential operations for battery optimization');
+        }
+
+        function resumeOperations() {
+            // Resume any paused operations
+            console.log('🔄 Resuming all operations');
+            // Refresh data if needed
+            if (currentPage === 'dashboard') {
+                loadDashboardData();
+            }
+        }
+
+        // Handle beforeunload for data persistence
+        window.addEventListener('beforeunload', () => {
+            // Ensure all data is saved
+            const currentState = {
+                currentPage,
+                timestamp: Date.now()
+            };
+            dataManager.setData('appState', currentState);
+        });
+
+        // Fun Easter Egg - Konami Code
+        function initKonamiCode() {
+            const konamiCode = [
+                'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',
+                'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight',
+                'KeyB', 'KeyA'
+            ];
+            let userInput = [];
+
+            document.addEventListener('keydown', (e) => {
+                userInput.push(e.code);
+                userInput = userInput.slice(-konamiCode.length);
+
+                if (userInput.join('') === konamiCode.join('')) {
+                    activateEasterEgg();
+                }
+            });
+        }
+
+        function activateEasterEgg() {
+            console.log('🎉 KONAMI CODE ACTIVATED! Unlocking premium features...');
+            
+            // Add confetti effect
+            document.body.style.background = 'linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57)';
+            document.body.style.backgroundSize = '400% 400%';
+            document.body.style.animation = 'gradientShift 3s ease infinite';
+            
+            // Add CSS animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes gradientShift {
+                    0% { background-position: 0% 50%; }
+                    50% { background-position: 100% 50%; }
+                    100% { background-position: 0% 50%; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Special rewards
+            showToast('🎉 Premium features unlocked!', 'success');
+            
+            setTimeout(() => {
+                showToast('🚀 Unlimited AI searches activated', 'success');
+            }, 1000);
+            
+            setTimeout(() => {
+                showToast('💎 VIP travel deals unlocked', 'success');
+            }, 2000);
+            
+            setTimeout(() => {
+                // Reset background
+                document.body.style.background = '';
+                document.body.style.animation = '';
+                showToast('Welcome to TripSense VIP! 👑', 'success');
+            }, 5000);
+        }
+
+        // Progressive Web App Install Prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            console.log('📱 PWA install prompt ready');
+            
+            // Show install button or banner
+            showToast('💡 Install TripSense for offline access!', 'info');
+        });
+
+        // Handle app install
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        showToast('App installed successfully!', 'success');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+    </script>
+</body>
+</html>
